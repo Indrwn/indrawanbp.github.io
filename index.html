@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indrawan Budi Prasetyo — Embedded System Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; height: 100%; }
+body { font-family: 'DM Sans', sans-serif; background: #F5F3EF; color: #1A1A1A; min-height: 100vh; width: 100%; }
+::selection { background: #1A1A1A; color: #F5F3EF; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: #CCC; }
+
+:root {
+  --ink:    #1A1A1A;
+  --ink2:   #4A4A4A;
+  --muted:  #888888;
+  --faint:  #BBBBBB;
+  --rule:   #E4E0DA;
+  --bg:     #F5F3EF;
+  --white:  #FFFFFF;
+  --surf:   #EDEBE6;
+  --green:  #2A6049; --green-bg: #E8F3EE;
+  --blue:   #1A4F8A; --blue-bg:  #E8EFFA;
+  --amber:  #7A5000; --amber-bg: #FBF0D8;
+  --teal:   #1A5C68; --teal-bg:  #E4F3F5;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; min-height: 100vh; width: 100%; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 216px; flex-shrink: 0;
+  background: var(--white);
+  border-right: 1px solid var(--rule);
+  position: fixed; top: 0; left: 0; bottom: 0;
+  display: flex; flex-direction: column;
+  z-index: 100; overflow-y: auto;
+}
+.sb-top { padding: 28px 22px 22px; border-bottom: 1px solid var(--rule); }
+.sb-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px; color: var(--ink);
+  line-height: 1.2; margin-bottom: 5px;
+  letter-spacing: -0.01em;
+}
+.sb-role {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: var(--muted);
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+.sb-nav { padding: 16px 0; flex: 1; }
+.sb-group-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: var(--faint);
+  letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 10px 22px 5px;
+}
+.sb-nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 22px; font-size: 13px; font-weight: 400;
+  color: var(--ink2); cursor: pointer; text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  user-select: none;
+}
+.sb-nav-item:hover { background: var(--surf); color: var(--ink); }
+.sb-nav-item.active { background: var(--surf); color: var(--ink); font-weight: 500; border-left-color: var(--ink); }
+.sb-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.sb-count { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--faint); }
+.sb-foot {
+  padding: 16px 22px 24px;
+  border-top: 1px solid var(--rule);
+  font-size: 11px; color: var(--muted); line-height: 1.75;
+}
+.sb-foot a { color: inherit; text-decoration: none; }
+.sb-foot a:hover { color: var(--ink); }
+
+/* ── MAIN ── */
+.main { margin-left: 216px; flex: 1; min-width: 0; background: var(--bg); }
+.page { display: none; width: 100%; padding: 48px 52px 80px; }
+.page.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.ph { margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+.ph-eye {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+.ph-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 34px; color: var(--ink);
+  letter-spacing: -0.02em; line-height: 1.1;
+}
+.ph-sub { font-size: 14px; font-weight: 300; color: var(--ink2); margin-top: 7px; line-height: 1.65; }
+
+/* ── SECTION HEADER ── */
+.sh {
+  display: flex; align-items: center; gap: 12px;
+  margin: 36px 0 16px;
+}
+.sh:first-child { margin-top: 0; }
+.sh-label {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--muted); white-space: nowrap;
+}
+.sh-line { flex: 1; height: 1px; background: var(--rule); }
+.sh-count { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--faint); white-space: nowrap; }
+
+/* ── STAT ROW ── */
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 40px; }
+.stat-box { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 18px 16px; }
+.stat-box.dark { background: var(--ink); border-color: var(--ink); }
+.stat-n { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--ink); line-height: 1; margin-bottom: 4px; letter-spacing: -0.02em; }
+.stat-box.dark .stat-n { color: #F5F3EF; }
+.stat-l { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.stat-box.dark .stat-l { color: rgba(245,243,239,0.4); }
+
+/* ── DOMAIN BARS ── */
+.dom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 40px; }
+.dom-row {
+  background: var(--white); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+}
+.dom-stripe { width: 3px; border-radius: 2px; align-self: stretch; flex-shrink: 0; }
+.dom-info { flex: 1; min-width: 0; }
+.dom-name { font-size: 12px; font-weight: 500; color: var(--ink); margin-bottom: 1px; }
+.dom-sub { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+.dom-bar { width: 56px; flex-shrink: 0; }
+.dom-track { height: 3px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.dom-fill { height: 100%; border-radius: 2px; }
+
+/* ── TIMELINE TABLE ── */
+.tl-table { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.tl-row { display: flex; align-items: center; gap: 0; padding: 13px 18px; border-bottom: 1px solid var(--rule); }
+.tl-row:last-child { border-bottom: none; }
+.tl-yr { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); width: 76px; flex-shrink: 0; }
+.tl-co { font-size: 13px; font-weight: 500; color: var(--ink); width: 160px; flex-shrink: 0; }
+.tl-desc-sm { font-size: 12px; font-weight: 300; color: var(--muted); flex: 1; }
+.badge-now { font-family: 'DM Mono', monospace; font-size: 9px; background: var(--green-bg); color: var(--green); padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+
+/* ── EXPERIENCE TIMELINE ── */
+.exp-item { display: grid; grid-template-columns: 168px 1fr; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--rule); }
+.exp-item:last-child { border-bottom: none; }
+.exp-meta { padding-top: 1px; }
+.exp-period { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 3px; }
+.exp-loc { font-size: 11px; color: var(--faint); margin-bottom: 10px; }
+.exp-badge { display: inline-block; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--green-bg); color: var(--green); padding: 2px 7px; border-radius: 3px; }
+.exp-co { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 4px; }
+.exp-role { font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.3; margin-bottom: 8px; }
+.exp-desc { font-size: 13px; font-weight: 300; color: var(--ink2); line-height: 1.72; margin-bottom: 12px; }
+.exp-ul { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.exp-ul li { display: flex; gap: 8px; font-size: 13px; font-weight: 300; color: var(--ink2); line-height: 1.55; }
+.exp-ul li::before { content: '–'; color: var(--faint); flex-shrink: 0; }
+
+/* ── TAG ── */
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { font-family: 'DM Mono', monospace; font-size: 10px; padding: 2px 8px; border: 1px solid var(--rule); color: var(--muted); border-radius: 3px; letter-spacing: 0.04em; }
+
+/* ── PROJECT CARD ── */
+.pj { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 20px 22px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.14s; }
+.pj:hover { border-color: #C4BEB6; }
+.pj.open { border-color: var(--ink); }
+.pj-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pj-left { flex: 1; min-width: 0; }
+.pj-yr { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 3px; }
+.pj-title { font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.35; margin-bottom: 3px; }
+.pj-org { font-size: 11px; font-weight: 300; color: var(--muted); }
+.pj-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+.pj-cat { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+.pj-toggle { font-size: 18px; color: var(--faint); transition: transform 0.18s; line-height: 1; user-select: none; font-weight: 300; }
+.pj.open .pj-toggle { transform: rotate(45deg); }
+.pj-body { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.pj.open .pj-body { display: block; }
+.pj-desc { font-size: 13px; font-weight: 300; color: var(--ink2); line-height: 1.72; margin-bottom: 10px; }
+.pj-ul { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.pj-ul li { display: flex; gap: 8px; font-size: 12px; font-weight: 300; color: var(--ink2); line-height: 1.55; }
+.pj-ul li::before { content: '–'; color: var(--faint); flex-shrink: 0; }
+
+/* ── RESEARCH CARD ── */
+.rc { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 22px 24px; margin-bottom: 10px; }
+.rc.feat { border-left: 3px solid var(--ink); }
+.rc-meta { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 7px; }
+.rc-title { font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.3; margin-bottom: 4px; }
+.rc-org { font-size: 11px; font-weight: 300; color: var(--muted); margin-bottom: 12px; }
+.rc-desc { font-size: 13px; font-weight: 300; color: var(--ink2); line-height: 1.72; margin-bottom: 10px; }
+.rc-ul { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.rc-ul li { display: flex; gap: 8px; font-size: 12px; font-weight: 300; color: var(--ink2); line-height: 1.55; }
+.rc-ul li::before { content: '–'; color: var(--faint); flex-shrink: 0; }
+
+/* ── EDUCATION ── */
+.edu { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 26px 28px; margin-bottom: 12px; }
+.edu.feat { border-top: 2px solid var(--ink); }
+.edu-deg { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 6px; }
+.edu-uni { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--ink); margin-bottom: 2px; }
+.edu-uni-full { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.edu-field { font-size: 13px; font-weight: 300; color: var(--ink2); margin-bottom: 16px; }
+.edu-gpa-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 16px; }
+.edu-gpa-n { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--ink); line-height: 1; }
+.edu-gpa-l { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+.edu-gpa-track { width: 72px; height: 2px; background: var(--rule); border-radius: 1px; overflow: hidden; margin-left: 4px; align-self: center; }
+.edu-gpa-fill { height: 100%; background: var(--ink); }
+.edu-thesis { border-left: 2px solid var(--rule); padding-left: 12px; }
+.edu-thesis-l { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--faint); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; }
+.edu-thesis-t { font-size: 12px; font-weight: 300; color: #777; line-height: 1.65; font-style: italic; }
+.edu-foot { margin-top: 10px; font-size: 11px; color: var(--muted); }
+
+/* ── SKILL SECTION ── */
+.sk-group { margin-bottom: 28px; }
+.sk-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; }
+.sk-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.sk-pill { font-size: 12px; padding: 5px 13px; border-radius: 5px; background: var(--white); border: 1px solid var(--rule); color: var(--ink2); transition: border-color 0.12s; cursor: default; }
+.sk-pill:hover { border-color: var(--ink); }
+.sk-pill.s { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* ── ABOUT ── */
+.about-layout { display: grid; grid-template-columns: 1fr 240px; gap: 36px; margin-bottom: 36px; }
+.about-prose { font-size: 14px; font-weight: 300; color: var(--ink2); line-height: 1.82; }
+.about-prose p { margin-bottom: 15px; }
+.about-prose p:last-child { margin-bottom: 0; }
+.about-facts { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; align-self: start; }
+.af-row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border-bottom: 1px solid var(--rule); font-size: 12px; }
+.af-row:last-child { border-bottom: none; }
+.af-k { color: var(--muted); }
+.af-v { font-weight: 500; color: var(--ink); text-align: right; }
+
+/* ── AWARD ── */
+.award { background: var(--amber-bg); border: 1px solid #E8D090; border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; }
+.award-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.award-t { font-size: 13px; font-weight: 500; color: var(--amber); margin-bottom: 2px; }
+.award-s { font-size: 11px; color: var(--amber); opacity: 0.72; }
+
+/* ── LEADERSHIP ── */
+.lead-row { background: var(--white); border: 1px solid var(--rule); border-radius: 8px; padding: 13px 16px; margin-bottom: 7px; }
+.lead-t { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+.lead-s { font-size: 11px; color: var(--muted); }
+
+/* ── CONTACT SECTION ── */
+.contact-wrap { background: var(--ink); border-radius: 12px; padding: 36px 40px; margin-top: 8px; }
+.contact-big { font-family: 'DM Serif Display', serif; font-size: 28px; color: #fff; margin-bottom: 8px; }
+.contact-sub { font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.5); margin-bottom: 28px; }
+.contact-links { display: flex; flex-direction: column; gap: 0; }
+.cl-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.08); text-decoration: none; transition: border-color 0.14s; }
+.cl-row:last-child { border-bottom: none; }
+.cl-row:hover .cl-val { color: #fff; }
+.cl-key { font-family: 'DM Mono', monospace; font-size: 9px; color: rgba(255,255,255,0.35); letter-spacing: 0.14em; text-transform: uppercase; }
+.cl-val { font-size: 12px; color: rgba(255,255,255,0.6); transition: color 0.14s; }
+
+
+/* ══════════════════════════════════════
+   DECORATIVE & ANIMATION LAYER
+══════════════════════════════════════ */
+
+/* Dot grid background on main area */
+.main {
+  background-image: radial-gradient(circle, #D0CCC6 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Page entrance animation */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page.active { animation: fadeUp 0.3s ease both; }
+
+/* Sidebar top green glow */
+.sb-top {
+  position: relative;
+  overflow: hidden;
+}
+.sb-top::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(42,96,73,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Avatar circle before name */
+.sb-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--ink); display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif; font-size: 13px; color: var(--bg);
+  margin-bottom: 10px; flex-shrink: 0;
+}
+
+/* Hero left accent bar */
+.ph { position: relative; padding-left: 18px; }
+.ph::before {
+  content: '';
+  position: absolute; left: 0; top: 6px; bottom: 6px;
+  width: 3px;
+  background: linear-gradient(180deg, var(--ink) 0%, transparent 100%);
+  border-radius: 2px;
+}
+
+/* Big faded background number on overview */
+.ph-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 88px; color: rgba(0,0,0,0.035);
+  position: absolute; right: 0; top: -20px;
+  line-height: 1; pointer-events: none; user-select: none;
+  letter-spacing: -0.04em;
+}
+
+/* Stat boxes lift on hover */
+.stat-box { transition: transform 0.15s, box-shadow 0.15s; cursor: default; }
+.stat-box:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+
+/* Domain rows slide on hover */
+.dom-row { transition: transform 0.13s, box-shadow 0.13s; }
+.dom-row:hover { transform: translateX(4px); box-shadow: 2px 2px 12px rgba(0,0,0,0.05); }
+
+/* Timeline row highlight */
+.tl-row { transition: background 0.12s; }
+.tl-row:hover { background: var(--surf); }
+
+/* Experience left bar grows on hover */
+.exp-item { position: relative; padding-left: 16px; }
+.exp-item::before {
+  content: ''; position: absolute; left: 0; top: 28px;
+  width: 3px; height: 0; background: var(--ink);
+  border-radius: 2px; transition: height 0.28s ease;
+}
+.exp-item:hover::before { height: calc(100% - 56px); }
+
+/* Project cards lift + shadow */
+.pj { transition: border-color 0.14s, transform 0.14s, box-shadow 0.14s; }
+.pj:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.07); }
+.pj.open { box-shadow: 0 6px 28px rgba(0,0,0,0.09); }
+
+/* Research card glow corner */
+.rc { transition: transform 0.13s, box-shadow 0.13s; overflow: hidden; }
+.rc:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+.rc.feat { position: relative; }
+.rc.feat::after {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 140px; height: 140px; pointer-events: none;
+  background: radial-gradient(circle at top right, rgba(26,79,138,0.05) 0%, transparent 70%);
+}
+
+/* Education card glow */
+.edu { transition: transform 0.13s, box-shadow 0.13s; overflow: hidden; position: relative; }
+.edu:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+.edu.feat::after {
+  content: ''; position: absolute; bottom: -24px; right: -24px;
+  width: 110px; height: 110px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(42,96,73,0.06) 0%, transparent 70%);
+}
+
+/* Section header dot */
+.sh-label { position: relative; padding-left: 13px; }
+.sh-label::before {
+  content: ''; position: absolute; left: 0; top: 50%;
+  transform: translateY(-50%); width: 5px; height: 5px;
+  border-radius: 50%; background: var(--faint);
+}
+
+/* Skill pill hover + shimmer on strong */
+.sk-pill { transition: border-color 0.12s, transform 0.12s; }
+.sk-pill:hover:not(.s) { transform: translateY(-1px); border-color: var(--ink); }
+.sk-pill.s { position: relative; overflow: hidden; }
+.sk-pill.s::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+}
+
+/* Tag hover */
+.tag { transition: border-color 0.12s, color 0.12s; }
+.tag:hover { border-color: var(--ink); color: var(--ink); }
+
+/* Contact wrap decorative rings */
+.contact-wrap { position: relative; overflow: hidden; }
+.contact-wrap::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 220px; height: 220px; border-radius: 50%;
+  border: 40px solid rgba(255,255,255,0.03); pointer-events: none;
+}
+.contact-wrap::after {
+  content: ''; position: absolute; bottom: -40px; left: -40px;
+  width: 140px; height: 140px; border-radius: 50%;
+  border: 28px solid rgba(255,255,255,0.03); pointer-events: none;
+}
+
+/* Scroll reveal */
+.rev { opacity: 0; transform: translateY(10px); transition: opacity 0.4s ease, transform 0.4s ease; }
+.rev.in { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .sidebar { width: 180px; }
+  .main { margin-left: 180px; }
+  .page { padding: 40px 36px 80px; }
+}
+@media (max-width: 860px) {
+  .sidebar { width: 160px; }
+  .main { margin-left: 160px; }
+  .page { padding: 32px 28px 80px; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .dom-grid { grid-template-columns: 1fr; }
+  .about-layout { grid-template-columns: 1fr; }
+  .exp-item { grid-template-columns: 1fr; gap: 6px; }
+  .sb-name { font-size: 14px; }
+  .sb-nav-item { font-size: 12px; padding: 7px 14px; }
+  .sb-top { padding: 20px 14px 16px; }
+  .sb-foot { padding: 12px 14px 20px; font-size: 10px; }
+  .sb-group-label { padding: 8px 14px 4px; }
+}
+@media (max-width: 620px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .page { padding: 24px 18px 72px; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .dom-grid { grid-template-columns: 1fr; }
+  .about-layout { grid-template-columns: 1fr; }
+  .exp-item { grid-template-columns: 1fr; gap: 6px; }
+  .mob-nav { display: flex !important; }
+}
+.mob-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--white); border-top: 1px solid var(--rule);
+  z-index: 200; justify-content: space-around; padding: 6px 0 8px;
+}
+.mn-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); cursor: pointer; padding: 3px 8px; letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.12s; }
+.mn-item.active { color: var(--ink); }
+.mn-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sb-top">
+    <div class="sb-avatar">IB</div>
+    <div class="sb-name">Indrawan<br>Budi Prasetyo</div>
+    <div class="sb-role">Embedded System Engineer</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-group-label">Overview</div>
+    <a class="sb-nav-item active" onclick="go('overview',this)">
+      <span class="sb-dot" style="background:#1A1A1A"></span> Overview
+    </a>
+    <a class="sb-nav-item" onclick="go('about',this)">
+      <span class="sb-dot" style="background:#888"></span> About
+    </a>
+
+    <div class="sb-group-label">Work</div>
+    <a class="sb-nav-item" onclick="go('experience',this)">
+      <span class="sb-dot" style="background:#2A6049"></span> Experience
+      <span class="sb-count">5</span>
+    </a>
+    <a class="sb-nav-item" onclick="go('projects',this)">
+      <span class="sb-dot" style="background:#1A4F8A"></span> Projects
+      <span class="sb-count">10</span>
+    </a>
+    <a class="sb-nav-item" onclick="go('research',this)">
+      <span class="sb-dot" style="background:#7A5000"></span> Research
+      <span class="sb-count">4</span>
+    </a>
+
+    <div class="sb-group-label">Profile</div>
+    <a class="sb-nav-item" onclick="go('education',this)">
+      <span class="sb-dot" style="background:#1A5C68"></span> Education
+    </a>
+    <a class="sb-nav-item" onclick="go('skills',this)">
+      <span class="sb-dot" style="background:#888"></span> Skills
+    </a>
+  </nav>
+  <div class="sb-foot">
+    <a href="mailto:indrawanbudiprasetyo@gmail.com">indrawanbudiprasetyo@gmail.com</a><br>
+    +886 902 244 837<br>
+    Taipei, Taiwan
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+<!-- ── OVERVIEW ── -->
+<div id="p-overview" class="page active">
+  <div class="ph">
+    <div class="ph-eye">Portfolio · 2019 – 2025</div>
+    <div class="ph-num">IBP</div>
+    <h1 class="ph-title">Indrawan Budi Prasetyo</h1>
+    <p class="ph-sub">Embedded System Engineer · DSP · Wireless Networks · Edge AI<br>M.Sc Electronics &amp; Computer Engineering, NTUST — GPA 4.0</p>
+  </div>
+
+  <div class="stat-row rev">
+    <div class="stat-box dark"><div class="stat-n">10</div><div class="stat-l">Total Projects</div></div>
+    <div class="stat-box"><div class="stat-n">4</div><div class="stat-l">Research Works</div></div>
+    <div class="stat-box"><div class="stat-n">6+</div><div class="stat-l">Years Active</div></div>
+    <div class="stat-box"><div class="stat-n">4.0</div><div class="stat-l">Master's GPA</div></div>
+  </div>
+
+  <div class="sh"><div class="sh-label">Expertise domains</div><div class="sh-line"></div><div class="sh-count">by project count</div></div>
+  <div class="dom-grid rev">
+    <div class="dom-row">
+      <div class="dom-stripe" style="background:#1A4F8A"></div>
+      <div class="dom-info">
+        <div class="dom-name">Embedded Systems &amp; DSP</div>
+        <div class="dom-sub">5 projects — C/C++, RTOS, Codecs, BLE</div>
+      </div>
+      <div class="dom-bar"><div class="dom-track"><div class="dom-fill" style="width:100%;background:#1A4F8A"></div></div></div>
+    </div>
+    <div class="dom-row">
+      <div class="dom-stripe" style="background:#2A6049"></div>
+      <div class="dom-info">
+        <div class="dom-name">Industrial Automation &amp; Control</div>
+        <div class="dom-sub">4 projects — PLC, HMI, PI Controller</div>
+      </div>
+      <div class="dom-bar"><div class="dom-track"><div class="dom-fill" style="width:80%;background:#2A6049"></div></div></div>
+    </div>
+    <div class="dom-row">
+      <div class="dom-stripe" style="background:#7A5000"></div>
+      <div class="dom-info">
+        <div class="dom-name">Wireless Networks &amp; IoT</div>
+        <div class="dom-sub">3 projects — BLE, Wi-Fi, B5G/6G</div>
+      </div>
+      <div class="dom-bar"><div class="dom-track"><div class="dom-fill" style="width:60%;background:#7A5000"></div></div></div>
+    </div>
+    <div class="dom-row">
+      <div class="dom-stripe" style="background:#1A5C68"></div>
+      <div class="dom-info">
+        <div class="dom-name">Medical Devices &amp; Safety</div>
+        <div class="dom-sub">3 projects — Ventilator, Sterilizer, E-Beam</div>
+      </div>
+      <div class="dom-bar"><div class="dom-track"><div class="dom-fill" style="width:60%;background:#1A5C68"></div></div></div>
+    </div>
+    <div class="dom-row">
+      <div class="dom-stripe" style="background:#6A2020"></div>
+      <div class="dom-info">
+        <div class="dom-name">AI / Computer Vision</div>
+        <div class="dom-sub">2 projects — Self-supervised, Thermal</div>
+      </div>
+      <div class="dom-bar"><div class="dom-track"><div class="dom-fill" style="width:40%;background:#6A2020"></div></div></div>
+    </div>
+    <div class="dom-row">
+      <div class="dom-stripe" style="background:#666"></div>
+      <div class="dom-info">
+        <div class="dom-name">Software &amp; Web</div>
+        <div class="dom-sub">2 projects — Android, Web Dashboard</div>
+      </div>
+      <div class="dom-bar"><div class="dom-track"><div class="dom-fill" style="width:40%;background:#666"></div></div></div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="sh-label">Career timeline</div><div class="sh-line"></div></div>
+  <div class="tl-table rev">
+    <div class="tl-row">
+      <div class="tl-yr">2025 →</div>
+      <div class="tl-co">Silicon XPandas</div>
+      <div class="tl-desc-sm">Embedded System Engineer · DSP · Full-time</div>
+      <span class="badge-now">Current</span>
+    </div>
+    <div class="tl-row">
+      <div class="tl-yr">2023 – 25</div>
+      <div class="tl-co">NTUST MIT Lab</div>
+      <div class="tl-desc-sm">Research Assistant · B5G/6G · Computer Vision</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-yr">2021 – 22</div>
+      <div class="tl-co">ITS Embedded Lab</div>
+      <div class="tl-desc-sm">Research Assistant &amp; Lab Technician</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-yr">2020 – 21</div>
+      <div class="tl-co">PT. Parametrik</div>
+      <div class="tl-desc-sm">Electrical Engineer Intern · Renewable &amp; Medical</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-yr">2019</div>
+      <div class="tl-co">PT. Bhimasena</div>
+      <div class="tl-desc-sm">Electrical Engineer Intern · Special Vehicles</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ABOUT ── -->
+<div id="p-about" class="page">
+  <div class="ph">
+    <div class="ph-eye">Personal Background</div>
+    <h1 class="ph-title">About</h1>
+  </div>
+  <div class="about-layout">
+    <div class="about-prose">
+      <p>Born in Tulungagung, East Java, Indonesia. I completed my undergraduate studies in Automation Electrical Engineering at Institut Teknologi Sepuluh Nopember, then moved to Taiwan in 2023 to pursue a Master's degree at NTUST — graduating with a perfect GPA of 4.0.</p>
+      <p>My interest in technology started early — from repairing toy cars as a child to building embedded systems for military vehicles, medical devices, and wireless communications. I joined the research lab at ITS from my third semester, which led to two industry internships, a research assistantship, and eventually a full-time engineering role in Taipei.</p>
+      <p>During my Master's program, I researched two parallel tracks: next-generation wireless networks (B5G/6G with O-RAN architecture) and computer vision. My thesis combined both threads — night-vision depth estimation using self-supervised learning on edge hardware.</p>
+      <p>Currently working as an Embedded System Engineer at Silicon XPandas, developing audio DSP systems and BLE codec pipelines for consumer audio devices.</p>
+    </div>
+    <div class="about-facts">
+      <div class="af-row"><span class="af-k">Origin</span><span class="af-v">Tulungagung, Indonesia</span></div>
+      <div class="af-row"><span class="af-k">Based</span><span class="af-v">Taipei, Taiwan</span></div>
+      <div class="af-row"><span class="af-k">Languages</span><span class="af-v">Indonesian, English</span></div>
+      <div class="af-row"><span class="af-k">Experience</span><span class="af-v">6+ years</span></div>
+      <div class="af-row"><span class="af-k">Projects</span><span class="af-v">10 completed</span></div>
+      <div class="af-row"><span class="af-k">Domains</span><span class="af-v">6 fields</span></div>
+      <div class="af-row"><span class="af-k">Master GPA</span><span class="af-v">4.0 / 4.0</span></div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="sh-label">Awards</div><div class="sh-line"></div></div>
+  <div class="award">
+    <div class="award-icon">🥇</div>
+    <div>
+      <div class="award-t">1st Place — Indonesian Vocational Olympiad (OLIVIA 2020)</div>
+      <div class="award-s">Website Design Division · National level · Out of 100 teams</div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="sh-label">Contact</div><div class="sh-line"></div></div>
+  <div class="contact-wrap">
+    <div class="contact-big">Open to new opportunities.</div>
+    <div class="contact-sub">Available for embedded systems, DSP, and wireless engineering roles globally.</div>
+    <div class="contact-links">
+      <a class="cl-row" href="mailto:indrawanbudiprasetyo@gmail.com">
+        <span class="cl-key">Email</span>
+        <span class="cl-val">indrawanbudiprasetyo@gmail.com</span>
+      </a>
+      <a class="cl-row" href="tel:+886902244837">
+        <span class="cl-key">Phone</span>
+        <span class="cl-val">+886 902 244 837</span>
+      </a>
+      <a class="cl-row" href="https://www.linkedin.com/in/indrawanbp" target="_blank">
+        <span class="cl-key">LinkedIn</span>
+        <span class="cl-val">/in/indrawanbp →</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── EXPERIENCE ── -->
+<div id="p-experience" class="page">
+  <div class="ph">
+    <div class="ph-eye">Work History</div>
+    <h1 class="ph-title">Experience</h1>
+    <p class="ph-sub">Industry and research roles across Taiwan and Indonesia, 2019 – present.</p>
+  </div>
+
+  <div class="exp-item rev">
+    <div class="exp-meta">
+      <div class="exp-period">Feb 2025 – Present</div>
+      <div class="exp-loc">Taipei, Taiwan</div>
+      <span class="exp-badge">Current</span>
+    </div>
+    <div>
+      <div class="exp-co">Silicon XPandas 芯展電子</div>
+      <div class="exp-role">Embedded System Engineer — Digital Signal Processing</div>
+      <div class="exp-desc">Drives the full development lifecycle of DSP algorithms for Bluetooth Low Energy audio systems, working at the intersection of signal processing theory and silicon-level constraints.</div>
+      <ul class="exp-ul">
+        <li>Architects and optimizes real-time DSP pipelines on CEVA embedded platforms to meet strict latency and memory budgets for BLE audio transmission.</li>
+        <li>Implements and profiles Opus audio codec for mic-to-speaker BLE communication across master–slave device pairs.</li>
+        <li>Integrates DSP software with RTOS for deterministic task scheduling and reliable hardware peripheral interfacing.</li>
+        <li>Collaborates cross-functionally to define system architecture, set performance benchmarks, and deliver embedded software.</li>
+      </ul>
+      <div class="tags"><span class="tag">C/C++</span><span class="tag">CEVA DSP</span><span class="tag">RTOS</span><span class="tag">Opus</span><span class="tag">liblc3</span><span class="tag">SBC</span><span class="tag">BLE</span></div>
+    </div>
+  </div>
+
+  <div class="exp-item rev">
+    <div class="exp-meta">
+      <div class="exp-period">Sep 2024 – Feb 2025</div>
+      <div class="exp-loc">Taipei, Taiwan</div>
+    </div>
+    <div>
+      <div class="exp-co">Silicon XPandas 芯展電子</div>
+      <div class="exp-role">Embedded System Engineer — Intern</div>
+      <div class="exp-desc">Contributed to research and prototyping of audio DSP systems, building foundational expertise in embedded codec implementation and wireless protocol design.</div>
+      <ul class="exp-ul">
+        <li>Developed and benchmarked Audio DSP using liblc3, Opus, and SBC codecs on the CEVA Toolbox simulation environment.</li>
+        <li>Participated in BLE + Wi-Fi protocol stack design for multi-device IoT communication synchronization.</li>
+        <li>Built DSP simulation profiling tools to identify and resolve computational bottlenecks in codec algorithms.</li>
+      </ul>
+      <div class="tags"><span class="tag">liblc3</span><span class="tag">Opus</span><span class="tag">SBC</span><span class="tag">BLE Protocol</span><span class="tag">DSP Profiling</span></div>
+    </div>
+  </div>
+
+  <div class="exp-item rev">
+    <div class="exp-meta">
+      <div class="exp-period">Feb 2023 – Present</div>
+      <div class="exp-loc">Taipei, Taiwan</div>
+    </div>
+    <div>
+      <div class="exp-co">NTUST — Mobilizing IT Laboratory</div>
+      <div class="exp-role">Research Assistant · B5G/6G &amp; Computer Vision</div>
+      <div class="exp-desc">Applied research at the intersection of next-generation wireless communication and computer vision, under Prof. Jenq-Shiou Leu.</div>
+      <ul class="exp-ul">
+        <li>Developed a self-supervised learning framework for joint depth estimation and ego-motion from RGB-Thermal image pairs without labeled data.</li>
+        <li>Contributed to a B5G/6G testbed implementing O-RAN Fronthaul/Midhaul (RU–DU–CU) with integrated Near RT-RIC.</li>
+        <li>Applied AI/ML to radio resource management, demonstrating measurable improvements in network throughput.</li>
+      </ul>
+      <div class="tags"><span class="tag">B5G/6G</span><span class="tag">O-RAN</span><span class="tag">Near RT-RIC</span><span class="tag">Computer Vision</span><span class="tag">Self-Supervised</span></div>
+    </div>
+  </div>
+
+  <div class="exp-item rev">
+    <div class="exp-meta">
+      <div class="exp-period">Sep 2021 – Jun 2022</div>
+      <div class="exp-loc">Surabaya, Indonesia</div>
+    </div>
+    <div>
+      <div class="exp-co">ITS — Microelectronics &amp; Embedded Systems Lab</div>
+      <div class="exp-role">Research Assistant &amp; Laboratory Technician</div>
+      <div class="exp-desc">Led a cross-disciplinary team of 17 engineers on industrial research programs, while maintaining lab operations and training vocational students.</div>
+      <ul class="exp-ul">
+        <li>Team leader across three parallel programs: sterilization hybrid, OEE productivity measurement, and warehouse management system.</li>
+        <li>Programmed PLCs and embedded control logic in C++ and Java; designed PCB layouts for control and power circuits.</li>
+        <li>Led Dept. collaboration with Vocational High Schools — training on PLC, DCS/SCADA, and robotics.</li>
+        <li>Designed 2D/3D mechanical parts from concept through manufacturing using SolidWorks and AutoCAD.</li>
+      </ul>
+      <div class="tags"><span class="tag">PLC</span><span class="tag">C++</span><span class="tag">Java</span><span class="tag">PCB Design</span><span class="tag">OEE</span><span class="tag">Project Management</span></div>
+    </div>
+  </div>
+
+  <div class="exp-item rev">
+    <div class="exp-meta">
+      <div class="exp-period">Sep 2020 – Jul 2021</div>
+      <div class="exp-loc">Bandung, Indonesia</div>
+    </div>
+    <div>
+      <div class="exp-co">PT. Parametrik Solusi Integrasi</div>
+      <div class="exp-role">Electrical Engineer Intern — Renewable Energy &amp; Medical Devices</div>
+      <ul class="exp-ul">
+        <li>Designed battery management system (schematic &amp; PCB) for Biomass Power Plant.</li>
+        <li>Developed monitoring system for temperature and flowrate of Biomass Power Plant reactor.</li>
+        <li>Designed PI-PI Cascade control system for screw conveyor feeder regulation.</li>
+        <li>Quality control of emergency resuscitator: electronic circuit inspection, assembly, and sensor calibration.</li>
+      </ul>
+      <div class="tags"><span class="tag">BMS</span><span class="tag">PI Controller</span><span class="tag">PCB</span><span class="tag">QC</span><span class="tag">Biomass Energy</span></div>
+    </div>
+  </div>
+
+  <div class="exp-item rev">
+    <div class="exp-meta">
+      <div class="exp-period">Jun – Dec 2019</div>
+      <div class="exp-loc">Sumedang, Indonesia</div>
+    </div>
+    <div>
+      <div class="exp-co">PT. Bhimasena Research and Development</div>
+      <div class="exp-role">Electrical Engineer Intern — Special Vehicle Divisions</div>
+      <ul class="exp-ul">
+        <li>Designed Single Line Diagram for hydraulic control system in a military kitchen truck.</li>
+        <li>Built wireless remote automation system for hydraulic monitoring and control in the field.</li>
+        <li>Programmed C++ for hydraulic condition monitoring with wireless data send/receive.</li>
+        <li>Developed Android app for Standard Operation Procedure documentation.</li>
+      </ul>
+      <div class="tags"><span class="tag">C++</span><span class="tag">SLD Design</span><span class="tag">Android</span><span class="tag">Wireless Remote</span><span class="tag">2D/3D CAD</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROJECTS ── -->
+<div id="p-projects" class="page">
+  <div class="ph">
+    <div class="ph-eye">Technical Portfolio</div>
+    <h1 class="ph-title">Projects</h1>
+    <p class="ph-sub">10 engineering projects across 6 domains — from 2019 to present. Click any card to expand.</p>
+  </div>
+
+  <div class="sh"><div class="sh-label">Embedded &amp; DSP</div><div class="sh-line"></div><div class="sh-count">5 projects</div></div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2024</div><div class="pj-title">Audio DSP Codec System for BLE Communication</div><div class="pj-org">Silicon XPandas · Taipei, Taiwan</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--blue-bg);color:var(--blue)">Embedded / DSP</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">Dual-core DSP+MCU audio processing system targeting BLE transmission. Reduces audio payload size while maintaining perceptual quality within BLE bandwidth constraints.</p>
+      <ul class="pj-ul">
+        <li>Implemented and profiled Opus, liblc3, and SBC codecs on CEVA Toolbox DSP simulation environment.</li>
+        <li>Developed algorithm optimizations reducing computational cycles per frame to meet real-time BLE throughput.</li>
+        <li>System runs on DSP core combined with MCU core for BLE master–slave audio pipeline.</li>
+      </ul>
+      <div class="tags"><span class="tag">CEVA DSP</span><span class="tag">Opus</span><span class="tag">liblc3</span><span class="tag">SBC</span><span class="tag">BLE</span><span class="tag">MCU</span></div>
+    </div>
+  </div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2023</div><div class="pj-title">Wireless Protocol Development — BLE &amp; Wi-Fi</div><div class="pj-org">Taiwan Tech × Silicon XPandas</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--blue-bg);color:var(--blue)">Wireless / Embedded</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">Development of a wireless protocol stack using BLE and Wi-Fi for IoT applications, focusing on multi-device synchronization and reliable scanning/advertising establishment.</p>
+      <ul class="pj-ul">
+        <li>Established scanning and advertising communication between central and peripheral devices.</li>
+        <li>Designed synchronization scheme for multiple BLE devices and Wi-Fi chip coordination.</li>
+      </ul>
+      <div class="tags"><span class="tag">BLE</span><span class="tag">Wi-Fi</span><span class="tag">IoT</span><span class="tag">Protocol Design</span></div>
+    </div>
+  </div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2022</div><div class="pj-title">Sterilizer Hybrid — Ozone + UV-C for Medical Devices</div><div class="pj-org">ITS — Automation Electrical Engineering Dept.</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--blue-bg);color:var(--blue)">Embedded / Medical</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">Hybrid sterilization machine combining Ozone and Ultraviolet-C radiation to destroy microorganisms on medical devices, with full mechanical design and embedded sequence control.</p>
+      <ul class="pj-ul">
+        <li>Full project management: scope definition, work breakdown structure, and timeline.</li>
+        <li>Designed 2D &amp; 3D sterilizer enclosure using CAD tools (SolidWorks, AutoCAD).</li>
+        <li>Programmed C++ for Ozonation → UV-C sequential sterilization process control.</li>
+        <li>Designed schematics and PCB for control circuit and power circuit.</li>
+      </ul>
+      <div class="tags"><span class="tag">C++</span><span class="tag">PCB Design</span><span class="tag">CAD 2D/3D</span><span class="tag">Ozone</span><span class="tag">UV-C</span><span class="tag">Medical Device</span></div>
+    </div>
+  </div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2021</div><div class="pj-title">Biomass Power Plant — Feeder Control System</div><div class="pj-org">PT. Parametrik Solusi Integrasi · Bandung, Indonesia</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--green-bg);color:var(--green)">Control / Energy</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">Proof-of-concept biomass power plant feeder system distributing biomass fuel to the reactor gasification chamber under PI controller regulation.</p>
+      <ul class="pj-ul">
+        <li>Designed PI Controller for flowrate regulation: data collection, plant modelling, and parameter tuning.</li>
+        <li>Programmed C++ for reactor gasifier temperature monitoring and battery capacity tracking.</li>
+        <li>Designed battery management system schematic &amp; PCB for the power plant.</li>
+      </ul>
+      <div class="tags"><span class="tag">PI Controller</span><span class="tag">C++</span><span class="tag">BMS</span><span class="tag">PCB</span><span class="tag">Renewable Energy</span></div>
+    </div>
+  </div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2019</div><div class="pj-title">Hydraulic System Monitoring — Military Kitchen Truck</div><div class="pj-org">PT. Bhimasena Research and Development · Sumedang</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--blue-bg);color:var(--blue)">Embedded / Defence</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">Automated hydraulic control system for a military kitchen truck with expandable roof, monitored and controlled wirelessly from a remote device in the field.</p>
+      <ul class="pj-ul">
+        <li>Designed Single Line Diagram for hydraulic control architecture.</li>
+        <li>Programmed C++ for hydraulic condition monitoring with wireless data send/receive.</li>
+        <li>Developed Android app for Standard Operation Procedure field documentation.</li>
+      </ul>
+      <div class="tags"><span class="tag">C++</span><span class="tag">Wireless Remote</span><span class="tag">SLD</span><span class="tag">Android</span><span class="tag">Hydraulics</span></div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="sh-label">Industrial Automation</div><div class="sh-line"></div><div class="sh-count">3 projects</div></div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2022</div><div class="pj-title">Industrial Productivity Measurement — OEE Method</div><div class="pj-org">ITS — Automation Electrical Engineering Dept.</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--green-bg);color:var(--green)">Automation / Industry</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">Productivity measurement system for lathe machines using the Overall Equipment Effectiveness (OEE) methodology, with real-time PLC data collection.</p>
+      <ul class="pj-ul">
+        <li>Programmed PLC to collect real-time data from lathe machines: RPM spindle and process condition states.</li>
+        <li>Full project management: scope, WBS, and timeline planning.</li>
+      </ul>
+      <div class="tags"><span class="tag">PLC</span><span class="tag">OEE</span><span class="tag">Manufacturing</span><span class="tag">Project Management</span></div>
+    </div>
+  </div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2022</div><div class="pj-title">Warehouse Management System — Android + QR Code</div><div class="pj-org">ITS — Automation Electrical Engineering Dept.</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--green-bg);color:var(--green)">Software / Industry</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">Android-based warehouse management app using QR-Code scanning to track and verify goods inside boxes, linked to a central inventory database.</p>
+      <ul class="pj-ul">
+        <li>QR-Code detection system for goods identification against database records.</li>
+        <li>Full project management: scope definition, WBS, and timeline.</li>
+      </ul>
+      <div class="tags"><span class="tag">Android</span><span class="tag">QR Code</span><span class="tag">Warehouse</span><span class="tag">Database</span></div>
+    </div>
+  </div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2020</div><div class="pj-title">E-Beam &amp; X-Ray Sterilization — Main Panel Programming</div><div class="pj-org">PT. ITS Tekno Sains</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--teal-bg);color:var(--teal)">Medical / Safety</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">PLC and HMI programming for industrial E-Beam and X-Ray sterilization equipment, including radiation safety interlock system development.</p>
+      <ul class="pj-ul">
+        <li>Programmed PLC &amp; HMI for monitoring and controlling sterilization process sequence.</li>
+        <li>Developed safety interlock program for radiation exposure protection.</li>
+      </ul>
+      <div class="tags"><span class="tag">PLC</span><span class="tag">HMI</span><span class="tag">Safety Systems</span><span class="tag">Radiation Control</span></div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="sh-label">IoT &amp; Medical</div><div class="sh-line"></div><div class="sh-count">2 projects</div></div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2023</div><div class="pj-title">IoT Smart Building — Automation &amp; Indoor Positioning</div><div class="pj-org">NTUST — Mobilizing Information Technology Laboratory</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--amber-bg);color:var(--amber)">IoT / Networks</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">IoT system for smart building automation integrating electrical system control, indoor positioning, and real-time web monitoring using Modbus protocol.</p>
+      <ul class="pj-ul">
+        <li>Developed Modbus communication protocols for heterogeneous device integration.</li>
+        <li>Built web-based platform for real-time monitoring and control of building electrical systems.</li>
+        <li>Implemented indoor positioning system using BLE/Wi-Fi signal analysis.</li>
+      </ul>
+      <div class="tags"><span class="tag">IoT</span><span class="tag">Modbus</span><span class="tag">BLE</span><span class="tag">Wi-Fi</span><span class="tag">Web Dashboard</span></div>
+    </div>
+  </div>
+
+  <div class="pj rev" onclick="toggle(this)">
+    <div class="pj-head">
+      <div class="pj-left"><div class="pj-yr">2020</div><div class="pj-title">Emergency Ventilator — Mass Production QC</div><div class="pj-org">PT. Parametrik Solusi Integrasi · Bandung, Indonesia</div></div>
+      <div class="pj-right"><span class="pj-cat" style="background:var(--teal-bg);color:var(--teal)">Medical Device</span><span class="pj-toggle">+</span></div>
+    </div>
+    <div class="pj-body">
+      <p class="pj-desc">Quality control and production support for an emergency ventilator providing oxygen distribution for patients with respiratory failure, developed during the COVID-19 pandemic.</p>
+      <ul class="pj-ul">
+        <li>Quality control from manufacturing process through final packaging stage.</li>
+        <li>Electronic circuit inspection, assembly verification, and sensor calibration.</li>
+      </ul>
+      <div class="tags"><span class="tag">Medical Device</span><span class="tag">Quality Control</span><span class="tag">Ventilator</span><span class="tag">Assembly</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESEARCH ── -->
+<div id="p-research" class="page">
+  <div class="ph">
+    <div class="ph-eye">Academic &amp; Applied Research</div>
+    <h1 class="ph-title">Research</h1>
+    <p class="ph-sub">4 research works spanning computer vision, wireless networking, and control systems. Master's research at NTUST under Prof. Jenq-Shiou Leu.</p>
+  </div>
+
+  <div class="rc rev feat">
+    <div class="rc-meta">2025 · Master's Thesis · NTUST</div>
+    <div class="rc-title">Depth and Ego-Motion from RGB-Thermal Data under Night Vision Conditions</div>
+    <div class="rc-org">National Taiwan University of Science and Technology · MIT Lab · Supervisor: Prof. Jenq-Shiou Leu</div>
+    <div class="rc-desc">A self-supervised learning architecture estimating metric depth and camera ego-motion from fused RGB and thermal infrared image pairs — without ground-truth depth labels. Attention modules dynamically weight each modality's contribution, enabling robust 3D scene understanding under zero-light conditions on edge hardware.</div>
+    <ul class="rc-ul">
+      <li>Designed multi-modal encoder integrating RGB and thermal IR with cross-modal attention mechanisms.</li>
+      <li>Validated full pipeline on resource-constrained edge hardware at inference-ready performance.</li>
+      <li>Demonstrated consistent depth and pose predictions under zero-light and partial-light conditions.</li>
+    </ul>
+    <div class="tags"><span class="tag">Self-Supervised Learning</span><span class="tag">Depth Estimation</span><span class="tag">RGB-Thermal Fusion</span><span class="tag">Attention Modules</span><span class="tag">Edge AI</span><span class="tag">PyTorch</span><span class="tag">Night Vision</span></div>
+  </div>
+
+  <div class="rc rev feat">
+    <div class="rc-meta">2024 · Research · Taiwan Tech</div>
+    <div class="rc-title">Intelligent B5G/6G Wireless Communication Infrastructure</div>
+    <div class="rc-org">NTUST — Mobilizing Information Technology Laboratory</div>
+    <div class="rc-desc">Design and implementation of a B5G/6G testbed conforming to O-RAN Alliance specification. Focused on Fronthaul/Midhaul interfaces (RU–DU–CU split) and AI/ML-driven control through Near Real-Time RAN Intelligent Controller to improve spectrum efficiency.</div>
+    <ul class="rc-ul">
+      <li>Implemented O-RAN functional split and validated inter-unit communication across RU, DU, and CU components.</li>
+      <li>Deployed Near RT-RIC control loops for adaptive radio resource management in a live testbed.</li>
+      <li>Benchmarked AI/ML inference latency against 3GPP timing constraints for near-real-time control loops.</li>
+    </ul>
+    <div class="tags"><span class="tag">B5G/6G</span><span class="tag">O-RAN</span><span class="tag">Near RT-RIC</span><span class="tag">AI/ML</span><span class="tag">Network Engineering</span></div>
+  </div>
+
+  <div class="rc rev">
+    <div class="rc-meta">2023 · Research · MIT Lab, NTUST</div>
+    <div class="rc-title">IoT Smart Building — Automation Control &amp; Indoor Positioning</div>
+    <div class="rc-org">Mobilizing Information Technology Laboratory, NTUST</div>
+    <div class="rc-desc">Research and development of a comprehensive IoT system for smart building management, integrating electrical automation, indoor localization, and real-time web control using Modbus protocol.</div>
+    <ul class="rc-ul">
+      <li>Developed Modbus communication protocols for heterogeneous device integration.</li>
+      <li>Built real-time web dashboard for operator monitoring and control of electrical systems.</li>
+    </ul>
+    <div class="tags"><span class="tag">IoT</span><span class="tag">Modbus</span><span class="tag">Smart Building</span><span class="tag">Indoor Positioning</span></div>
+  </div>
+
+  <div class="rc rev">
+    <div class="rc-meta">2021 · Undergraduate Final Project · ITS</div>
+    <div class="rc-title">PI Cascade Control — Biomass Power Plant Feeder System</div>
+    <div class="rc-org">Dept. Automation Electrical Engineering, ITS · Supervisors: Imam Arifin M.T. &amp; Dipl-ing. Aris Budiyarto (CTO, PT Parametrik)</div>
+    <div class="rc-desc">Design of a capacity flowrate control system using PI Cascade Controller for the automatic feeder of a Biomass Power Plant, based on real plant data from PT. Parametrik Solusi Integrasi.</div>
+    <ul class="rc-ul">
+      <li>System identification: collected plant data, built process model, tuned PI cascade parameters.</li>
+      <li>Implemented and validated cascade controller on feeder (screw conveyor) system.</li>
+      <li>Programmed C++ for reactor temperature monitoring and battery capacity tracking.</li>
+    </ul>
+    <div class="tags"><span class="tag">PI Controller</span><span class="tag">Cascade Control</span><span class="tag">System Identification</span><span class="tag">Biomass</span><span class="tag">C++</span></div>
+  </div>
+</div>
+
+<!-- ── EDUCATION ── -->
+<div id="p-education" class="page">
+  <div class="ph">
+    <div class="ph-eye">Academic Background</div>
+    <h1 class="ph-title">Education</h1>
+  </div>
+
+  <div class="edu rev feat">
+    <div class="edu-deg">Master of Science</div>
+    <div class="edu-uni">NTUST</div>
+    <div class="edu-uni-full">National Taiwan University of Science and Technology</div>
+    <div class="edu-field">Electronics and Computer Engineering · 2023 – 2025 · Taipei, Taiwan</div>
+    <div class="edu-gpa-row">
+      <div class="edu-gpa-n">4.0</div>
+      <div class="edu-gpa-l">/ 4.0 GPA</div>
+      <div class="edu-gpa-track"><div class="edu-gpa-fill" style="width:100%"></div></div>
+    </div>
+    <div class="edu-thesis">
+      <div class="edu-thesis-l">Master's Thesis</div>
+      <div class="edu-thesis-t">"Depth and Ego-Motion from RGB-Thermal Data: A Self-Supervised Learning Approach with Attention Modules Implemented on Edge Devices under Night Vision Conditions"</div>
+    </div>
+    <div class="edu-foot">Supervisor: Prof. Jenq-Shiou Leu · Mobilizing Information Technology Laboratory (MIT Lab)<br>Research areas: Wireless Network Communication, Computer Vision</div>
+  </div>
+
+  <div class="edu rev">
+    <div class="edu-deg">Bachelor of Applied Engineering</div>
+    <div class="edu-uni">ITS</div>
+    <div class="edu-uni-full">Sepuluh Nopember Institute of Technology</div>
+    <div class="edu-field">Automation Electrical Engineering · 2017 – 2021 · Surabaya, Indonesia</div>
+    <div class="edu-gpa-row">
+      <div class="edu-gpa-n">3.3</div>
+      <div class="edu-gpa-l">/ 4.0 GPA</div>
+      <div class="edu-gpa-track"><div class="edu-gpa-fill" style="width:82.5%"></div></div>
+    </div>
+    <div class="edu-thesis">
+      <div class="edu-thesis-l">Final Project</div>
+      <div class="edu-thesis-t">"Design of Capacity Flowrate Control Systems With PI Cascade Controller in Automatic Feeder Biomass Power Plant"</div>
+    </div>
+    <div class="edu-foot">Research member: Cyber Physical Industrial Robotics and Automation Laboratory</div>
+  </div>
+
+  <div class="sh"><div class="sh-label">Competitions &amp; Awards</div><div class="sh-line"></div></div>
+  <div class="award">
+    <div class="award-icon">🥇</div>
+    <div>
+      <div class="award-t">1st Place — Indonesian Vocational Olympiad (OLIVIA 2020)</div>
+      <div class="award-s">Website Design Division · National level · Out of 100 teams</div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="sh-label">Leadership</div><div class="sh-line"></div></div>
+  <div class="lead-row">
+    <div class="lead-t">Coordinator Team — Robokidz Robot Olympiad (RRO) 2020</div>
+    <div class="lead-s">Lego-Mindstorms competition for vocational high schools across Indonesia</div>
+  </div>
+  <div class="lead-row">
+    <div class="lead-t">Judge — Indonesian Robotics Olympiad 2019</div>
+    <div class="lead-s">Lego robot competition for elementary through senior high school, national level</div>
+  </div>
+</div>
+
+<!-- ── SKILLS ── -->
+<div id="p-skills" class="page">
+  <div class="ph">
+    <div class="ph-eye">Technical Competencies</div>
+    <h1 class="ph-title">Skills</h1>
+    <p class="ph-sub">Bold = primary / strongest proficiency.</p>
+  </div>
+
+  <div class="sk-group rev">
+    <div class="sk-label">Programming Languages</div>
+    <div class="sk-pills"><span class="sk-pill s">C / C++</span><span class="sk-pill s">PLC (Ladder Diagram)</span><span class="sk-pill s">Python</span><span class="sk-pill">Java</span><span class="sk-pill">MATLAB</span></div>
+  </div>
+  <div class="sk-group rev">
+    <div class="sk-label">Embedded &amp; DSP</div>
+    <div class="sk-pills"><span class="sk-pill s">RTOS</span><span class="sk-pill s">CEVA DSP Toolbox</span><span class="sk-pill s">BSP / Cross-compilation</span><span class="sk-pill s">Opus Codec</span><span class="sk-pill s">liblc3</span><span class="sk-pill">SBC</span><span class="sk-pill">BLE Protocol</span><span class="sk-pill">Wi-Fi</span></div>
+  </div>
+  <div class="sk-group rev">
+    <div class="sk-label">Networking &amp; IoT</div>
+    <div class="sk-pills"><span class="sk-pill s">B5G / 6G</span><span class="sk-pill s">O-RAN</span><span class="sk-pill">Near RT-RIC</span><span class="sk-pill">Modbus</span><span class="sk-pill">IoT Systems</span></div>
+  </div>
+  <div class="sk-group rev">
+    <div class="sk-label">Hardware &amp; Design</div>
+    <div class="sk-pills"><span class="sk-pill s">PCB Design (Altium Designer)</span><span class="sk-pill s">Schematic Capture</span><span class="sk-pill s">HMI Design</span><span class="sk-pill">SLD Electrical Design</span><span class="sk-pill">2D/3D CAD (SolidWorks, AutoCAD)</span><span class="sk-pill">Proteus</span></div>
+  </div>
+  <div class="sk-group rev">
+    <div class="sk-label">AI / Machine Learning</div>
+    <div class="sk-pills"><span class="sk-pill s">Self-Supervised Learning</span><span class="sk-pill s">Depth Estimation</span><span class="sk-pill">Computer Vision</span><span class="sk-pill">Edge AI Deployment</span><span class="sk-pill">PyTorch</span></div>
+  </div>
+  <div class="sk-group rev">
+    <div class="sk-label">Software &amp; Tools</div>
+    <div class="sk-pills"><span class="sk-pill">Android Studio</span><span class="sk-pill">AWS Cloud</span><span class="sk-pill">Advantech WISE-PaaS</span><span class="sk-pill">Git / Linux</span><span class="sk-pill">Web Development</span></div>
+  </div>
+  <div class="sk-group rev">
+    <div class="sk-label">Certifications</div>
+    <div class="sk-pills"><span class="sk-pill">AWS Academy Cloud Foundations (2023–2025)</span><span class="sk-pill">Advantech WISE-PaaS Core Level 1 &amp; 2 (2024–2026)</span></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mob-nav">
+  <div class="mn-item active" onclick="go('overview',this)"><div class="mn-dot"></div>Home</div>
+  <div class="mn-item" onclick="go('experience',this)"><div class="mn-dot"></div>Work</div>
+  <div class="mn-item" onclick="go('projects',this)"><div class="mn-dot"></div>Projects</div>
+  <div class="mn-item" onclick="go('research',this)"><div class="mn-dot"></div>Research</div>
+  <div class="mn-item" onclick="go('education',this)"><div class="mn-dot"></div>More</div>
+</nav>
+
+<script>
+function go(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  document.querySelectorAll('.sb-nav-item, .mn-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+}
+function toggle(card) {
+  const was = card.classList.contains('open');
+  document.querySelectorAll('.pj.open').forEach(c => c.classList.remove('open'));
+  if (!was) card.classList.add('open');
+}
+
+// Scroll reveal
+const ro = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('in'), i * 60);
+      ro.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+function initReveal() {
+  document.querySelectorAll('.rev').forEach(el => { el.classList.remove('in'); ro.observe(el); });
+}
+// Run on page switch too
+const origGo = go;
+window.go = function(id, el) { origGo(id, el); setTimeout(initReveal, 50); };
+document.addEventListener('DOMContentLoaded', initReveal);
+</script>
+</body>
+</html>
